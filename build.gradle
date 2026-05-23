@@ -1,0 +1,75 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+group = 'net.mexish.walkingstick'
+version = '1.0-SNAPSHOT'
+
+def user = findProperty("repo.syxx.user")
+def pass = findProperty("repo.syxx.pass")
+
+repositories {
+    mavenCentral()
+
+    maven {
+        url = "https://repo.syxx.ru/repository/maven-releases/"
+
+        credentials {
+            username = user
+            password = pass
+        }
+
+        mavenContent {
+            releasesOnly()
+        }
+    }
+}
+
+java.toolchain {
+    languageVersion = JavaLanguageVersion.of(17)
+}
+
+dependencies {
+    implementation libs.mexish.commons
+    implementation libs.apache.commons.lang3
+
+    testImplementation libs.bundles.test
+    testCompileOnly libs.lombok
+    testAnnotationProcessor libs.lombok
+
+    compileOnly libs.lombok
+    annotationProcessor libs.lombok
+    compileOnly libs.jetbrains.annotations
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+}
+
+publishing {
+    repositories {
+        maven {
+            credentials {
+                username = user
+                password = pass
+            }
+
+            if (project.version.endsWith("-SNAPSHOT")) {
+                url = "https://repo.syxx.ru/repository/maven-snapshots/"
+            } else {
+                url = "https://repo.syxx.ru/repository/maven-releases/"
+            }
+        }
+    }
+
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+}
+
+test {
+    useJUnitPlatform()
+}

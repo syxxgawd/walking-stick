@@ -1,0 +1,18 @@
+[versions]
+jupiter = "6.0.2"
+lombok = "1.18.42"
+jetbrains-annotations = "26.0.2-1"
+mexish-libs = "0.0.2-6-j25"
+apache-commons = "3.19.0"
+
+[libraries]
+jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "jupiter" }
+junit-plat-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "jupiter" }
+jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "jupiter" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
+mexish-commons = { module = "net.mexish.libs:commons", version.ref = "mexish-libs" }
+apache-commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "apache-commons" }
+
+[bundles]
+test = [ "jupiter-api", "junit-plat-launcher", "jupiter-engine" ]
