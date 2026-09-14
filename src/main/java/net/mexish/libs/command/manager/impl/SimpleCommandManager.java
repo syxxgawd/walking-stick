@@ -272,9 +272,7 @@ public abstract class SimpleCommandManager implements CommandManager {
                 throw CommandCallException.of("Unknown command `{}`", commandArg);
             }
 
-            // test rape niggers
-            // test niggers
-            val nextArg = ctx.getArgument(1); // = niggers // = rape
+            val nextArg = ctx.getArgument(1);
 
             if (nextArg != null) {
                 val sub = wrapper.getSubcommands().get(nextArg);
@@ -306,6 +304,36 @@ public abstract class SimpleCommandManager implements CommandManager {
         }
 
         return execute(originalWrapper, ctx);
+    }
+
+    @Override
+    public void unregister(final @NonNull Class<?> command) {
+        val namedCommand = command.getDeclaredAnnotation(NamedCommand.class);
+
+        if (namedCommand == null) {
+            return;
+        }
+
+        val name = namedCommand.value();
+        val wrapper = getCommand(name);
+
+        if (wrapper == null) {
+            return;
+        }
+
+        unregisterRecursive(wrapper);
+    }
+
+    protected void unregisterRecursive(final @NonNull CommandExecutorWrapper wrapper) {
+        for (val sub : wrapper.getSubcommands().values()) {
+            unregisterRecursive(sub);
+        }
+
+        wrapper.getSubcommands().clear();
+
+        argumentManager.removeArgumentSignature(wrapper.getFullName());
+
+        remove(wrapper);
     }
 
     private CompletableFuture<Void> execute(final @NonNull CommandExecutorWrapper wrapper,

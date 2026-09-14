@@ -133,39 +133,8 @@ public final class ArgumentManager {
         return new LinkedHashSet<>(typedArg.tabComplete(args[currentIndex]));
     }
 
-//    public void checkArguments(final @NonNull CommandContext ctx) throws CommandArgumentException {
-//        val name = ctx.getWrapper().getFullName();
-//        val args = ctx.getArguments();
-//        val signature = bakedMethodSignatures.get(name);
-//
-//        if (signature == null) {
-//            return;
-//        }
-//
-//        if (args.length < signature.length) {
-//            throw CommandArgumentException.of(name, "Argument length is shorter than the command's signature length! [{} < {}]", args.length, signature.length);
-//        }
-//
-//        // sig length not args since we drop all the following args
-//        for (var i = 0; i < signature.length; i++) {
-//            val typedArg = signature[i];
-//            val arg = args[i];
-//
-//            if (typedArg == null || arg == null) {
-//                continue;
-//            }
-//
-//            try {
-//                typedArg.parse(arg);
-//            } catch (final NumberFormatException e) {
-//                throw CommandArgumentParseException.of(name, "Invalid argument type!", i, "", typedArg);
-//            }
-//        }
-//    }
-
-    // argument caching with execution id
-//    private void cacheArgument(final String commandName, final TypedArgument<?> arg) {
-//        val list = argumentCache.getOrDefault()
-//    }
+    public void removeArgumentSignature(final @NonNull String fullName) {
+        bakedMethodSignatures.remove(fullName);
+    }
 
 }

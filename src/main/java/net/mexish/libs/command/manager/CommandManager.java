@@ -43,6 +43,8 @@ public interface CommandManager {
 
     void remove(final CommandExecutorWrapper wrapper);
 
+    void unregister(final @NotNull Class<?> commandClazz);
+
     CommandExecutorWrapper getCommand(final String name);
 
     IndexMap<CommandExecutorWrapper> commands();
