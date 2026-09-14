@@ -45,6 +45,16 @@ public final class ArgumentManager {
         typeNameMap.put(type, typeName);
     }
 
+    public void unregisterType(final @NonNull Class<?> typeClazz) {
+        val typeName = typeNameMap.remove(typeClazz);
+
+        if (typeName == null) {
+            return;
+        }
+
+        argumentFactories.remove(typeName);
+    }
+
     public boolean bakeArgumentSignature(final @NonNull String name,
                                          final @NonNull Method method) {
         val signature = method.getDeclaredAnnotation(ArgumentSignature.class);
