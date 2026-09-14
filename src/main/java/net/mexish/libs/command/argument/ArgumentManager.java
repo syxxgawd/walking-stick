@@ -12,31 +12,37 @@ import net.mexish.libs.command.argument.impl.TypedStringArgument;
 import net.mexish.libs.command.context.CommandContext;
 import net.mexish.libs.command.exception.CommandArgumentException;
 import net.mexish.libs.command.exception.CommandArgumentParseException;
+import net.mexish.libs.command.exception.NotEnoughArgumentsException;
 import net.mexish.libs.commons.logging.Logging;
 import org.apache.commons.lang3.ArrayUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Method;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @SuppressWarnings("all")
 public final class ArgumentManager {
 
-    Map<String, Supplier<TypedArgument<?>>> argumentFactories = new LinkedHashMap<>();
-    Map<String, Supplier<TypedArgument<?>>[]> bakedMethodSignatures = new LinkedHashMap<>();
+    Map<String, Supplier<TypedArgument<?>>> argumentFactories = new ConcurrentHashMap<>();
+    Map<String, Supplier<TypedArgument<?>>[]> bakedMethodSignatures = new ConcurrentHashMap<>();
+
+    Map<Class<?>, String> typeNameMap = new ConcurrentHashMap<>();
 
     public ArgumentManager() {
-        registerType("int", TypedIntArgument::new);
-        registerType("string", TypedStringArgument::new);
-        registerType("bool", TypedBooleanArgument::new);
-        registerType("double", TypedDoubleArgument::new);
+        registerType("int", int.class, TypedIntArgument::new);
+        registerType("string", String.class, TypedStringArgument::new);
+        registerType("bool", boolean.class, TypedBooleanArgument::new);
+        registerType("double", double.class, TypedDoubleArgument::new);
     }
 
-    public void registerType(final @NonNull String typename,
+    public void registerType(final @NonNull String typeName,
+                             final @NonNull Class<?> type,
                              final @NonNull Supplier<TypedArgument<?>> supplier) {
-        argumentFactories.put(typename, supplier);
+        argumentFactories.put(typeName, supplier);
+        typeNameMap.put(type, typeName);
     }
 
     public boolean bakeArgumentSignature(final @NonNull String name,
@@ -49,7 +55,7 @@ public final class ArgumentManager {
         }
 
         val split = signature.value().split(" ");
-        Supplier<TypedArgument<?>>[] bakedSignature = new Supplier[0];
+        var bakedSignature = new Supplier[0];
 
         for (val type : split) {
             val factory = argumentFactories.get(type);
@@ -69,7 +75,7 @@ public final class ArgumentManager {
         return true;
     }
 
-    public void checkArguments(final @NonNull CommandContext ctx) throws CommandArgumentException {
+    public void checkArguments(final @NonNull CommandContext ctx) throws CommandArgumentException, NotEnoughArgumentsException {
         val name = ctx.getWrapper().getFullName();
         val args = ctx.getArguments();
         val signature = bakedMethodSignatures.get(name);
@@ -79,7 +85,7 @@ public final class ArgumentManager {
         }
 
         if (args.length < signature.length) {
-            throw CommandArgumentException.of(name, "Not enough arguments! Expected: {}", signature.length);
+            throw new NotEnoughArgumentsException(signature.length, args.length);
         }
 
         val argumentInstances = new TypedArgument<?>[signature.length];
@@ -87,12 +93,17 @@ public final class ArgumentManager {
         for (var i = 0; i < signature.length; i++) {
             val typedArg = signature[i].get();
             val rawArg = args[i];
+            val typeName = typeNameMap.get(typedArg.getType());
+
+            if (typeName == null) {
+                continue;
+            }
 
             try {
                 typedArg.parse(rawArg);
                 argumentInstances[i] = typedArg;
             } catch (final Exception e) {
-                throw CommandArgumentParseException.of(name, "Invalid argument `{}` at pos {}: {}", rawArg, i, e.getMessage());
+                throw CommandArgumentParseException.of(name, i, typeName, typedArg.getType(), rawArg, "invalid argument");
             }
         }
 
@@ -100,7 +111,11 @@ public final class ArgumentManager {
     }
 
     public @NotNull Set<String> tabComplete(final @NonNull String commandFullName,
-                                            final @NonNull String[] args) {
+                                            final @NonNull String @NotNull [] args) {
+        if (args.length < 1) {
+            return Collections.emptySet();
+        }
+
         val signature = bakedMethodSignatures.get(commandFullName);
 
         if (signature == null) {

@@ -247,80 +247,6 @@ public abstract class SimpleCommandManager implements CommandManager {
         return currentWrapper.tabComplete(argumentManager, subCtx.getArguments());
     }
 
-//    @Override
-//    public void call(@NonNull CommandContext ctx)
-//            throws CommandCallException, CommandArgumentException {
-//
-//        val originalWrapper = ctx.getWrapper(); // could either be a subcommand wrapper, or null
-//
-//        if (originalWrapper == null) { // parent command
-//            val command = ctx.getArgument(0);
-//
-//            if (command == null) {
-//                throw CommandCallException.of("Empty command string! This shouldn't happen!");
-//            }
-//
-//            val wrapper = getCommand(command);
-//
-//            if (wrapper == null) {
-//                throw CommandCallException.of("Invalid command `{}`!", command);
-//            }
-//
-//            // wrapper non null for first command, proceed like normal
-//
-//            val subName = ctx.getArgument(1); // next arg could be subcommand
-//
-//            if (subName != null) {
-//                val subFullname = command + "$" + subName;
-//                val sub = getCommand(subFullname);
-//
-//                ctx.setWrapper(sub);
-//
-//                if (sub != null) {
-//                    call(ctx.stripFirstArgument()); // strip parent command name
-//                    return;
-//                }
-//            }
-//
-//            ctx.setWrapper(wrapper);
-//            ctx = ctx.stripFirstArgument();
-//
-//            val immutableCtx = ctx.immutable();
-//
-//            // no subcommand next, so proceed with normal parent command call
-//
-//            try {
-//                wrapper.call(argumentManager, immutableCtx);
-//            } catch (final CommandException e) {
-//                throw CommandCallException.with(e);
-//            }
-//
-//            return;
-//        }
-//
-//        // subcommands
-//        val curSubCtx = ctx.stripFirstArgument(); // strip the current subcommand name
-//        val subName = curSubCtx.getArgument(0); // next arg could be another subcommand
-//
-//        if (subName != null) {
-//            val subFullname = originalWrapper.getFullName() + "$" + subName;
-//            val sub = getCommand(subFullname);
-//
-//            ctx.setWrapper(sub);
-//
-//            if (sub != null) {
-//                call(ctx.stripFirstArgument()); // strip previous subcommand name
-//                return;
-//            }
-//        }
-//
-//        try {
-//            originalWrapper.call(argumentManager, curSubCtx);
-//        } catch (final CommandException e) {
-//            throw CommandCallException.with(e);
-//        }
-//    }
-
     @Override
     public CompletableFuture<Void> call(final @NonNull CommandContext ctx) {
         try {
@@ -346,11 +272,15 @@ public abstract class SimpleCommandManager implements CommandManager {
                 throw CommandCallException.of("Unknown command `{}`", commandArg);
             }
 
-            val nextArg = ctx.getArgument(1);
+            // test rape niggers
+            // test niggers
+            val nextArg = ctx.getArgument(1); // = niggers // = rape
 
             if (nextArg != null) {
                 val sub = wrapper.getSubcommands().get(nextArg);
+
                 if (sub != null) {
+                    ctx.stripFirstArgument();
                     ctx.setWrapper(sub);
                     return resolveAndExecute(ctx.stripFirstArgument());
                 }
@@ -360,8 +290,11 @@ public abstract class SimpleCommandManager implements CommandManager {
             return execute(wrapper, ctx.stripFirstArgument());
         }
 
-        val curCtx = ctx.stripFirstArgument();
-        val possibleSubName = curCtx.getArgument(0);
+        if (ctx.getArguments().length == 0) {
+            return execute(originalWrapper, ctx);
+        }
+
+        val possibleSubName = ctx.getArgument(0);
 
         if (possibleSubName != null) {
             val sub = originalWrapper.getSubcommands().get(possibleSubName);
@@ -372,7 +305,7 @@ public abstract class SimpleCommandManager implements CommandManager {
             }
         }
 
-        return execute(originalWrapper, curCtx);
+        return execute(originalWrapper, ctx);
     }
 
     private CompletableFuture<Void> execute(final @NonNull CommandExecutorWrapper wrapper,

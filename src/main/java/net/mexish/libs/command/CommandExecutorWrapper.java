@@ -46,9 +46,13 @@ public final class CommandExecutorWrapper {
     @SneakyThrows
     private void invokeInternal(final @NonNull ArgumentManager argumentManager,
                                 final @NonNull CommandContext ctx) {
+        if (handle == null) {
+            return;
+        }
+
         try {
             //argumentManager.checkArguments(ctx);
-            handle.invoke(ctx);
+            handle.invokeExact(ctx);
         } catch (Throwable t) {
             throw CommandMethodCallException.with(t);
         }

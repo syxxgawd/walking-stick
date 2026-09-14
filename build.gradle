@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'java-library'
     id 'maven-publish'
 }
 
@@ -13,7 +14,7 @@ repositories {
     mavenCentral()
 
     maven {
-        url = "https://repo.syxx.ru/repository/maven-releases/"
+        url = "https://repo.mexish.net/repository/maven-releases/"
 
         credentials {
             username = user
@@ -32,7 +33,7 @@ java.toolchain {
 
 dependencies {
     implementation libs.mexish.commons
-    implementation libs.apache.commons.lang3
+    api libs.apache.commons.lang3
 
     testImplementation libs.bundles.test
     testCompileOnly libs.lombok
@@ -56,9 +57,9 @@ publishing {
             }
 
             if (project.version.endsWith("-SNAPSHOT")) {
-                url = "https://repo.syxx.ru/repository/maven-snapshots/"
+                url = "https://repo.mexish.net/repository/maven-snapshots/"
             } else {
-                url = "https://repo.syxx.ru/repository/maven-releases/"
+                url = "https://repo.mexish.net/repository/maven-releases/"
             }
         }
     }

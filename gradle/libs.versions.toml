@@ -2,7 +2,7 @@
 jupiter = "6.0.2"
 lombok = "1.18.42"
 jetbrains-annotations = "26.0.2-1"
-mexish-libs = "0.0.2-6-j25"
+mexish-commons = "0.0.1"
 apache-commons = "3.19.0"
 
 [libraries]
@@ -11,7 +11,7 @@ junit-plat-launcher = { module = "org.junit.platform:junit-platform-launcher", v
 jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "jupiter" }
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
 jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
-mexish-commons = { module = "net.mexish.libs:commons", version.ref = "mexish-libs" }
+mexish-commons = { module = "net.mexish.libs:commons", version.ref = "mexish-commons" }
 apache-commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "apache-commons" }
 
 [bundles]

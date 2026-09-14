@@ -14,9 +14,12 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@NoArgsConstructor
-public final class TypedBooleanArgument implements TypedArgument<Boolean> {
+public final class TypedBooleanArgument extends TypedArgument<Boolean> {
     boolean value;
+
+    public TypedBooleanArgument() {
+        super(boolean.class);
+    }
 
     @Override
     public Boolean get() {
@@ -45,6 +48,10 @@ public final class TypedBooleanArgument implements TypedArgument<Boolean> {
 
     @Override
     public Set<String> tabComplete(final @NonNull String input) {
+        if (input.isEmpty()) {
+            return Set.of("true", "false");
+        }
+
         val token = input.toLowerCase();
         return Stream.of("true", "false")
                 .filter(s -> s.startsWith(token))

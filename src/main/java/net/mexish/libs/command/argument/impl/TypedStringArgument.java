@@ -6,9 +6,12 @@ import net.mexish.libs.command.argument.TypedArgument;
 import org.jetbrains.annotations.NotNull;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@NoArgsConstructor
-public final class TypedStringArgument implements TypedArgument<String> {
+public final class TypedStringArgument extends TypedArgument<String> {
     String value;
+
+    public TypedStringArgument() {
+        super(String.class);
+    }
 
     @Override
     public String get() {
